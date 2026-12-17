@@ -12,21 +12,23 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#000}
 #gate{position:fixed;inset:0;display:none;place-items:center;background:Canvas}
 #gate.on{display:grid}
 #gate div{max-width:320px;padding:24px;text-align:center}
-h1{font-size:20px;margin:0 0 8px}p{opacity:.7;margin:0 0 20px}
+h1{font-size:20px;margin:0 0 8px}p{opacity:.7;margin:0 0 20px}p a{color:inherit;font-size:13px}#gate p:last-child{margin:14px 0 0}
 button{padding:10px 18px;border-radius:999px;border:0;background:CanvasText;color:Canvas;font:600 15px system-ui;cursor:pointer}
 </style>
 </head>
 <body>
 <iframe id="f" title="Browser" allow="fullscreen; clipboard-read; clipboard-write; autoplay; microphone; camera; gamepad; keyboard-map; screen-wake-lock; pointer-lock"></iframe>
-<div id="gate"><div><h1>Browser</h1><p id="msg">Sign in to continue.</p><button id="go">Sign in</button></div></div>
+<div id="gate"><div><h1>Browser</h1><p id="msg">Sign in to continue.</p><button id="go">Sign in</button><p><a href="#" id="alt">Sign in another way</a></p></div></div>
 <script>
 const BASE = 'https://web.atserver.us';
 const f = document.getElementById('f'), gate = document.getElementById('gate'), msg = document.getElementById('msg');
 f.src = BASE + '/_web/embed';
-document.getElementById('go').onclick = () => {
-  const w = window.open(BASE + '/_web/login?embed=1', 'web-login', 'width=480,height=720');
+const open = (q) => {
+  const w = window.open(BASE + '/_web/login?embed=1' + q, 'web-login', 'width=480,height=720');
   if (!w) msg.textContent = 'Allow pop-ups for this page, then try again.';
 };
+document.getElementById('go').onclick = () => open('');
+document.getElementById('alt').onclick = (e) => { e.preventDefault(); open('&via=backup'); };
 addEventListener('message', (e) => {
   if (e.origin !== BASE || !e.data || !e.data.web) return;
   if (e.data.web === 'login') gate.classList.add('on');
