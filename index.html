@@ -21,19 +21,14 @@ button{padding:10px 18px;border-radius:999px;border:0;background:CanvasText;colo
 <div id="gate"><div><h1>Browser</h1><p id="msg">Sign in to continue.</p><button id="go">Sign in</button><p><a href="#" id="alt">Sign in another way</a></p></div></div>
 <script>
 const BASE = 'https://web.atserver.us';
-const f = document.getElementById('f'), gate = document.getElementById('gate'), msg = document.getElementById('msg');
-f.src = BASE + '/_web/embed';
-const open = (q) => {
-  const w = window.open(BASE + '/_web/login?embed=1' + q, 'web-login', 'width=480,height=720');
-  if (!w) msg.textContent = 'Allow pop-ups for this page, then try again.';
-};
-document.getElementById('go').onclick = () => open('');
-document.getElementById('alt').onclick = (e) => { e.preventDefault(); open('&via=backup'); };
-addEventListener('message', (e) => {
-  if (e.origin !== BASE || !e.data || !e.data.web) return;
-  if (e.data.web === 'login') gate.classList.add('on');
-  if (e.data.web === 'token' && typeof e.data.t === 'string') { gate.classList.remove('on'); f.src = BASE + '/_web/embed?t=' + encodeURIComponent(e.data.t); }
-});
+const f = document.getElementById('f'), gate = document.getElementById('gate');
+if (!location.hash.startsWith('#t=')) f.src = BASE + '/_web/embed';
+const signIn = (q) => { location.href = BASE + '/_web/login?embed=1' + q; };
+document.getElementById('go').onclick = () => signIn('');
+document.getElementById('alt').onclick = (e) => { e.preventDefault(); signIn('&via=backup'); };
+const m = /^#t=([\w.-]+)$/.exec(location.hash);
+if (m) { history.replaceState(null, '', location.pathname); f.src = BASE + '/_web/embed?t=' + m[1]; }
+addEventListener('message', (e) => { if (e.origin === BASE && e.data && e.data.web === 'login') gate.classList.add('on'); });
 </script>
 </body>
 </html>
