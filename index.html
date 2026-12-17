@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Browser</title>
+<style>
+:root{color-scheme:light dark}
+html,body{margin:0;height:100%;background:Canvas;color:CanvasText;font:15px system-ui,sans-serif;overflow:hidden}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#000}
+#gate{position:fixed;inset:0;display:none;place-items:center;background:Canvas}
+#gate.on{display:grid}
+#gate div{max-width:320px;padding:24px;text-align:center}
+h1{font-size:20px;margin:0 0 8px}p{opacity:.7;margin:0 0 20px}
+button{padding:10px 18px;border-radius:999px;border:0;background:CanvasText;color:Canvas;font:600 15px system-ui;cursor:pointer}
+</style>
+</head>
+<body>
+<iframe id="f" title="Browser" allow="fullscreen; clipboard-read; clipboard-write; autoplay; microphone; camera; gamepad; keyboard-map; screen-wake-lock; pointer-lock"></iframe>
+<div id="gate"><div><h1>Browser</h1><p id="msg">Sign in to continue.</p><button id="go">Sign in</button></div></div>
+<script>
+const BASE = 'https://web.atserver.us';
+const f = document.getElementById('f'), gate = document.getElementById('gate'), msg = document.getElementById('msg');
+f.src = BASE + '/_web/embed';
+document.getElementById('go').onclick = () => {
+  const w = window.open(BASE + '/_web/login?embed=1', 'web-login', 'width=480,height=720');
+  if (!w) msg.textContent = 'Allow pop-ups for this page, then try again.';
+};
+addEventListener('message', (e) => {
+  if (e.origin !== BASE || !e.data || !e.data.web) return;
+  if (e.data.web === 'login') gate.classList.add('on');
+  if (e.data.web === 'token' && typeof e.data.t === 'string') { gate.classList.remove('on'); f.src = BASE + '/_web/embed?t=' + encodeURIComponent(e.data.t); }
+});
+</script>
+</body>
+</html>
